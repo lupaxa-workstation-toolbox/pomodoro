@@ -86,12 +86,7 @@ class RecordingScreen:
 
 
 def _seconds(minutes: float) -> SessionConfig:
-    return SessionConfig(
-        work_minutes=minutes,
-        short_break_minutes=minutes,
-        long_break_minutes=minutes,
-        cycles=1,
-    )
+    return SessionConfig(work_minutes=minutes, short_break_minutes=minutes, long_break_minutes=minutes, cycles=1)
 
 
 def test_defaults() -> None:
@@ -106,9 +101,7 @@ def test_defaults() -> None:
 
 
 def test_custom_arguments() -> None:
-    config = parse_config(
-        ["--work", "50", "--short-break", "10", "--long-break", "20", "--cycles", "3"]
-    )
+    config = parse_config(["--work", "50", "--short-break", "10", "--long-break", "20", "--cycles", "3"])
     assert config.sessions.work_minutes == 50
     assert config.sessions.short_break_minutes == 10
     assert config.sessions.long_break_minutes == 20
@@ -165,25 +158,9 @@ def test_default_run_counts_only_finished_work() -> None:
     clock = ManualClock()
     screen = RecordingScreen()
     bells: list[str] = []
-    config = AppConfig(
-        sessions=SessionConfig(
-            work_minutes=1 / 60,
-            short_break_minutes=1 / 60,
-            long_break_minutes=1 / 60,
-            cycles=2,
-        ),
-        auto_start=True,
-        sound=True,
-    )
+    config = AppConfig(sessions=SessionConfig(work_minutes=1 / 60, short_break_minutes=1 / 60, long_break_minutes=1 / 60, cycles=2), auto_start=True, sound=True)
     keys = ScriptedKeys(clock, [(1, None), (1, None), (1, None), (1, None)])
-    code = run(
-        config,
-        clock=clock,
-        keys=keys,
-        screen=screen,
-        notifier=Notifier(enabled=True, write=bells.append),
-        completion_hold=0,
-    )
+    code = run(config, clock=clock, keys=keys, screen=screen, notifier=Notifier(enabled=True, write=bells.append), completion_hold=0)
     assert code == 0
     assert screen.entered == 1
     assert screen.exited == 1
@@ -210,14 +187,7 @@ def test_pause_resume_and_skip_do_not_count_skipped_work() -> None:
             (0, "s"),
         ],
     )
-    code = run(
-        config,
-        clock=clock,
-        keys=keys,
-        screen=screen,
-        notifier=Notifier(enabled=False),
-        completion_hold=0,
-    )
+    code = run(config, clock=clock, keys=keys, screen=screen, notifier=Notifier(enabled=False), completion_hold=0)
     assert code == 0
     assert screen.stats is not None
     assert screen.stats.completed_work_sessions == 1
@@ -234,14 +204,7 @@ def test_skip_during_work_is_excluded_from_the_summary() -> None:
     config = AppConfig(sessions=_seconds(1 / 60), auto_start=True, sound=True)
     keys = ScriptedKeys(clock, [(0.2, "s"), (1, None)])
     bells: list[str] = []
-    code = run(
-        config,
-        clock=clock,
-        keys=keys,
-        screen=screen,
-        notifier=Notifier(enabled=True, write=bells.append),
-        completion_hold=0,
-    )
+    code = run(config, clock=clock, keys=keys, screen=screen, notifier=Notifier(enabled=True, write=bells.append), completion_hold=0)
     assert code == 0
     assert screen.stats is not None
     assert screen.stats.completed_work_sessions == 0
@@ -283,13 +246,7 @@ def test_ctrl_c_cancels_with_code_130() -> None:
             raise KeyboardInterrupt
 
     config = AppConfig(sessions=_seconds(1), auto_start=True, sound=True)
-    code = run(
-        config,
-        clock=clock,
-        keys=InterruptKeys(clock, []),
-        screen=screen,
-        completion_hold=0,
-    )
+    code = run(config, clock=clock, keys=InterruptKeys(clock, []), screen=screen, completion_hold=0)
     assert code == 130
     assert screen.exited == 1
     assert screen.messages == ["stopped"]
@@ -326,14 +283,7 @@ def test_notification_failure_does_not_stop_the_run() -> None:
 
     config = AppConfig(sessions=_seconds(1 / 60), auto_start=True, sound=True)
     keys = ScriptedKeys(clock, [(1, None), (1, None)])
-    code = run(
-        config,
-        clock=clock,
-        keys=keys,
-        screen=screen,
-        notifier=Notifier(enabled=True, write=fail),
-        completion_hold=0,
-    )
+    code = run(config, clock=clock, keys=keys, screen=screen, notifier=Notifier(enabled=True, write=fail), completion_hold=0)
     assert code == 0
     assert screen.stats is not None
     assert screen.stats.completed_work_sessions == 1
@@ -348,13 +298,7 @@ def test_unexpected_error_restores_the_screen_and_returns_nonzero() -> None:
 
     screen = BoomScreen()
     config = AppConfig(sessions=_seconds(1 / 60), auto_start=True, sound=False)
-    code = run(
-        config,
-        clock=clock,
-        keys=ScriptedKeys(clock, []),
-        screen=screen,
-        completion_hold=0,
-    )
+    code = run(config, clock=clock, keys=ScriptedKeys(clock, []), screen=screen, completion_hold=0)
     assert code == 1
     assert screen.exited == 1
     assert screen.messages == ["display failed"]

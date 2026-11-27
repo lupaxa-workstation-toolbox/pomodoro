@@ -36,11 +36,7 @@ class SessionConfig:
 
     def validate(self) -> None:
         """Reject non-positive durations and cycle counts."""
-        durations = (
-            ("work", self.work_minutes),
-            ("short break", self.short_break_minutes),
-            ("long break", self.long_break_minutes),
-        )
+        durations = (("work", self.work_minutes), ("short break", self.short_break_minutes), ("long break", self.long_break_minutes))
         for name, value in durations:
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise ValueError(f"{name} duration must be a positive number")
@@ -90,29 +86,8 @@ def build_schedule(config: SessionConfig) -> tuple[ScheduledSession, ...]:
     sessions: list[ScheduledSession] = []
     total = config.cycles
     for index in range(1, total + 1):
-        sessions.append(
-            ScheduledSession(
-                kind=SessionKind.WORK,
-                duration_seconds=config.work_minutes * 60,
-                work_index=index,
-                work_total=total,
-            )
-        )
+        sessions.append(ScheduledSession(kind=SessionKind.WORK, duration_seconds=config.work_minutes * 60, work_index=index, work_total=total))
         if index < total:
-            sessions.append(
-                ScheduledSession(
-                    kind=SessionKind.SHORT_BREAK,
-                    duration_seconds=config.short_break_minutes * 60,
-                    work_index=index,
-                    work_total=total,
-                )
-            )
-    sessions.append(
-        ScheduledSession(
-            kind=SessionKind.LONG_BREAK,
-            duration_seconds=config.long_break_minutes * 60,
-            work_index=total,
-            work_total=total,
-        )
-    )
+            sessions.append(ScheduledSession(kind=SessionKind.SHORT_BREAK, duration_seconds=config.short_break_minutes * 60, work_index=index, work_total=total))
+    sessions.append(ScheduledSession(kind=SessionKind.LONG_BREAK, duration_seconds=config.long_break_minutes * 60, work_index=total, work_total=total))
     return tuple(sessions)

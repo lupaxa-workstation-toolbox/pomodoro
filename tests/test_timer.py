@@ -6,12 +6,7 @@ import inspect
 
 import pytest
 
-from lupaxa.pomodoro.timer import (
-    InvalidTransitionError,
-    SystemClock,
-    Timer,
-    TimerState,
-)
+from lupaxa.pomodoro.timer import InvalidTransitionError, SystemClock, Timer, TimerState
 
 
 class FakeClock:

@@ -11,13 +11,7 @@ from typing import Protocol
 from lupaxa.pomodoro.display import RichDisplay, SessionView
 from lupaxa.pomodoro.keys import KeyReader
 from lupaxa.pomodoro.notifications import Notifier
-from lupaxa.pomodoro.sessions import (
-    CompletionStats,
-    ScheduledSession,
-    SessionConfig,
-    SessionKind,
-    build_schedule,
-)
+from lupaxa.pomodoro.sessions import CompletionStats, ScheduledSession, SessionConfig, SessionKind, build_schedule
 from lupaxa.pomodoro.timer import Clock, SystemClock, Timer, TimerState
 from lupaxa.pomodoro.version import get_version
 
@@ -104,61 +98,15 @@ def positive_cycles(value: str) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     """Return the pomodoro argument parser."""
-    parser = argparse.ArgumentParser(
-        prog="pomodoro",
-        description="Run a Pomodoro timer in the terminal.",
-    )
-    parser.add_argument(
-        "--work",
-        type=positive_minutes,
-        default=25,
-        help="Work duration in minutes (default: 25).",
-    )
-    parser.add_argument(
-        "--short-break",
-        type=positive_minutes,
-        default=5,
-        help="Short break duration in minutes (default: 5).",
-    )
-    parser.add_argument(
-        "--long-break",
-        type=positive_minutes,
-        default=15,
-        help="Long break duration in minutes (default: 15).",
-    )
-    parser.add_argument(
-        "--cycles",
-        type=positive_cycles,
-        default=4,
-        help="Number of work sessions (default: 4).",
-    )
-    parser.add_argument(
-        "--auto-start",
-        dest="auto_start",
-        action="store_true",
-        default=True,
-        help="Start each subsequent session automatically (default).",
-    )
-    parser.add_argument(
-        "--no-auto-start",
-        dest="auto_start",
-        action="store_false",
-        help="Wait for Enter before each subsequent session.",
-    )
-    parser.add_argument(
-        "--no-sound",
-        dest="sound",
-        action="store_false",
-        default=True,
-        help="Disable the terminal bell.",
-    )
-    parser.add_argument(
-        "--no-clear",
-        dest="clear_screen",
-        action="store_false",
-        default=True,
-        help="Do not clear the terminal before starting.",
-    )
+    parser = argparse.ArgumentParser(prog="pomodoro", description="Run a Pomodoro timer in the terminal.")
+    parser.add_argument("--work", type=positive_minutes, default=25, help="Work duration in minutes (default: 25).")
+    parser.add_argument("--short-break", type=positive_minutes, default=5, help="Short break duration in minutes (default: 5).")
+    parser.add_argument("--long-break", type=positive_minutes, default=15, help="Long break duration in minutes (default: 15).")
+    parser.add_argument("--cycles", type=positive_cycles, default=4, help="Number of work sessions (default: 4).")
+    parser.add_argument("--auto-start", dest="auto_start", action="store_true", default=True, help="Start each subsequent session automatically (default).")
+    parser.add_argument("--no-auto-start", dest="auto_start", action="store_false", help="Wait for Enter before each subsequent session.")
+    parser.add_argument("--no-sound", dest="sound", action="store_false", default=True, help="Disable the terminal bell.")
+    parser.add_argument("--no-clear", dest="clear_screen", action="store_false", default=True, help="Do not clear the terminal before starting.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {get_version()}")
     return parser
 
@@ -166,19 +114,9 @@ def build_parser() -> argparse.ArgumentParser:
 def parse_config(argv: list[str] | None = None) -> AppConfig:
     """Parse ``argv`` into an application configuration."""
     args = build_parser().parse_args(argv)
-    sessions = SessionConfig(
-        work_minutes=args.work,
-        short_break_minutes=args.short_break,
-        long_break_minutes=args.long_break,
-        cycles=args.cycles,
-    )
+    sessions = SessionConfig(work_minutes=args.work, short_break_minutes=args.short_break, long_break_minutes=args.long_break, cycles=args.cycles)
     sessions.validate()
-    return AppConfig(
-        sessions=sessions,
-        auto_start=args.auto_start,
-        sound=args.sound,
-        clear_screen=args.clear_screen,
-    )
+    return AppConfig(sessions=sessions, auto_start=args.auto_start, sound=args.sound, clear_screen=args.clear_screen)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -213,17 +151,7 @@ def run(
     try:
         with active_keys, active_screen:
             try:
-                return _run_schedule(
-                    schedule,
-                    config,
-                    timer,
-                    stats,
-                    active_keys,
-                    active_screen,
-                    active_notifier,
-                    completion_hold,
-                    tick_timeout,
-                )
+                return _run_schedule(schedule, config, timer, stats, active_keys, active_screen, active_notifier, completion_hold, tick_timeout)
             except KeyboardInterrupt:
                 timer.quit()
                 active_screen.stopped()
@@ -240,15 +168,7 @@ def run(
 
 
 def _run_schedule(
-    schedule: tuple[ScheduledSession, ...],
-    config: AppConfig,
-    timer: Timer,
-    stats: CompletionStats,
-    keys: KeySource,
-    screen: Screen,
-    notifier: Notifier,
-    completion_hold: float,
-    tick_timeout: float,
+    schedule: tuple[ScheduledSession, ...], config: AppConfig, timer: Timer, stats: CompletionStats, keys: KeySource, screen: Screen, notifier: Notifier, completion_hold: float, tick_timeout: float
 ) -> int:
     for position, session in enumerate(schedule):
         needs_confirm = position > 0 and not config.auto_start
@@ -256,15 +176,7 @@ def _run_schedule(
             timer.quit()
             screen.stopped()
             return EXIT_CANCELLED
-        outcome = _run_session(
-            timer,
-            session,
-            keys,
-            screen,
-            notifier,
-            completion_hold,
-            tick_timeout,
-        )
+        outcome = _run_session(timer, session, keys, screen, notifier, completion_hold, tick_timeout)
         if outcome.completed and session.kind is SessionKind.WORK:
             stats.record_completed_work(session.duration_seconds)
         if outcome.quit:
@@ -275,15 +187,7 @@ def _run_schedule(
     return EXIT_OK
 
 
-def _run_session(
-    timer: Timer,
-    session: ScheduledSession,
-    keys: KeySource,
-    screen: Screen,
-    notifier: Notifier,
-    completion_hold: float,
-    tick_timeout: float,
-) -> SessionResult:
+def _run_session(timer: Timer, session: ScheduledSession, keys: KeySource, screen: Screen, notifier: Notifier, completion_hold: float, tick_timeout: float) -> SessionResult:
     timer.start(session.duration_seconds)
     while True:
         timer.tick()
@@ -310,12 +214,7 @@ def _run_session(
             timer.skip()
 
 
-def _confirm(
-    keys: KeySource,
-    screen: Screen,
-    session: ScheduledSession,
-    tick_timeout: float,
-) -> bool:
+def _confirm(keys: KeySource, screen: Screen, session: ScheduledSession, tick_timeout: float) -> bool:
     view = SessionView(
         kind=session.kind,
         state=TimerState.IDLE,

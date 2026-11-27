@@ -86,10 +86,7 @@ def bar_width_for(console_width: int) -> int:
 def format_focus(seconds: float) -> str:
     """Format completed focus time in minutes."""
     minutes = seconds / 60
-    if math.isclose(minutes, round(minutes), abs_tol=1e-9):
-        number = str(int(round(minutes)))
-    else:
-        number = f"{minutes:.2f}".rstrip("0").rstrip(".")
+    number = str(int(round(minutes))) if math.isclose(minutes, round(minutes), abs_tol=1e-9) else f"{minutes:.2f}".rstrip("0").rstrip(".")
     unit = "minute" if number == "1" else "minutes"
     return f"{number} {unit}"
 
@@ -99,18 +96,7 @@ def format_summary(stats: CompletionStats) -> str:
     rule = "=" * 40
     title = "Pomodoro Complete".center(40)
     focus = format_focus(stats.focus_seconds)
-    return (
-        f"{rule}\n"
-        f"{title}\n"
-        f"{rule}\n"
-        "\n"
-        f"Work sessions completed: {stats.completed_work_sessions}\n"
-        f"Total focus time: {focus}\n"
-        "\n"
-        "Great work!\n"
-        "\n"
-        f"{rule}\n"
-    )
+    return f"{rule}\n{title}\n{rule}\n\nWork sessions completed: {stats.completed_work_sessions}\nTotal focus time: {focus}\n\nGreat work!\n\n{rule}\n"
 
 
 def _centered(text: str, style: str = "") -> Align:
@@ -124,16 +110,7 @@ def _blank_line() -> Text:
 
 def frame(body: RenderableType, *, title: str, style: str, console_width: int) -> Group:
     """Draw a coloured box, with two blank lines above it, centred in the terminal."""
-    panel = Panel(
-        body,
-        title=Text(f" {title} ", style=f"bold {style}"),
-        border_style=style,
-        box=box.DOUBLE,
-        width=card_width(console_width),
-        height=CARD_HEIGHT,
-        padding=(1, 2),
-        expand=True,
-    )
+    panel = Panel(body, title=Text(f" {title} ", style=f"bold {style}"), border_style=style, box=box.DOUBLE, width=card_width(console_width), height=CARD_HEIGHT, padding=(1, 2), expand=True)
     centred = Align.center(panel, width=max(console_width, card_width(console_width)))
     return Group(_blank_line(), _blank_line(), centred)
 
@@ -145,10 +122,7 @@ def render_body(view: SessionView, *, bar_width: int = BAR_WIDTH) -> Group:
     percent = percent_complete(view.progress, finished=finished)
     remaining = 0.0 if finished else view.remaining_seconds
     parts: list[RenderableType] = [
-        _centered(
-            f"Pomodoro {view.work_index}/{view.work_total} - {view.kind.label}",
-            f"bold {style}",
-        ),
+        _centered(f"Pomodoro {view.work_index}/{view.work_total} - {view.kind.label}", f"bold {style}"),
         _centered(""),
         _centered(f"{render_bar(percent, bar_width)}  {percent}%", style),
         _centered(""),
@@ -170,12 +144,7 @@ def render_view(view: SessionView, *, width: int = 80) -> Group:
     """Build the live session as a box centred in ``width`` columns."""
     style = PAUSED_STYLE if view.state is TimerState.PAUSED else SESSION_STYLES[view.kind]
     title = "Paused" if view.state is TimerState.PAUSED else view.kind.label
-    return frame(
-        render_body(view, bar_width=bar_width_for(width)),
-        title=title,
-        style=style,
-        console_width=width,
-    )
+    return frame(render_body(view, bar_width=bar_width_for(width)), title=title, style=style, console_width=width)
 
 
 def render_summary(stats: CompletionStats, *, width: int = 80) -> Group:
@@ -211,14 +180,7 @@ class RichDisplay:
         if self._clear:
             self.console.clear()
         self.console.show_cursor(False)
-        self._live = Live(
-            Text(""),
-            console=self.console,
-            auto_refresh=False,
-            transient=False,
-            redirect_stdout=False,
-            redirect_stderr=False,
-        )
+        self._live = Live(Text(""), console=self.console, auto_refresh=False, transient=False, redirect_stdout=False, redirect_stderr=False)
         self._live.start(refresh=True)
         return self
 
@@ -245,16 +207,12 @@ class RichDisplay:
     def error(self, message: str) -> None:
         """Stop the live view and print an error."""
         self._stop_live()
-        self.console.print(
-            render_notice(message, title="Error", style=ERROR_STYLE, width=self.console.width)
-        )
+        self.console.print(render_notice(message, title="Error", style=ERROR_STYLE, width=self.console.width))
 
     def stopped(self) -> None:
         """Stop the live view and print a cancellation line."""
         self._stop_live()
-        self.console.print(
-            render_notice("Stopped.", title="Stopped", style=PAUSED_STYLE, width=self.console.width)
-        )
+        self.console.print(render_notice("Stopped.", title="Stopped", style=PAUSED_STYLE, width=self.console.width))
 
     def _stop_live(self) -> None:
         if self._live is None:

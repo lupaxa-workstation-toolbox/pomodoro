@@ -51,15 +51,7 @@ def test_colours_are_defined_once() -> None:
 
 
 def test_progress_display_matches_the_spec_example() -> None:
-    view = SessionView(
-        kind=SessionKind.WORK,
-        state=TimerState.RUNNING,
-        work_index=2,
-        work_total=4,
-        progress=0.65,
-        remaining_seconds=(8 * 60) + 45,
-        skipped=False,
-    )
+    view = SessionView(kind=SessionKind.WORK, state=TimerState.RUNNING, work_index=2, work_total=4, progress=0.65, remaining_seconds=(8 * 60) + 45, skipped=False)
     rendered = _plain(view)
     body = render_body(view)
     assert "Pomodoro 2/4 - Work" in rendered
@@ -72,16 +64,7 @@ def test_progress_display_matches_the_spec_example() -> None:
 
 
 def test_finished_session_reaches_one_hundred_percent() -> None:
-    view = SessionView(
-        kind=SessionKind.WORK,
-        state=TimerState.COMPLETED,
-        work_index=1,
-        work_total=1,
-        progress=1,
-        remaining_seconds=0,
-        skipped=False,
-        message="Work complete",
-    )
+    view = SessionView(kind=SessionKind.WORK, state=TimerState.COMPLETED, work_index=1, work_total=1, progress=1, remaining_seconds=0, skipped=False, message="Work complete")
     rendered = _plain(view)
     assert "100%" in rendered
     assert "░" not in rendered
@@ -90,15 +73,7 @@ def test_finished_session_reaches_one_hundred_percent() -> None:
 
 
 def test_paused_view_uses_the_paused_style() -> None:
-    view = SessionView(
-        kind=SessionKind.WORK,
-        state=TimerState.PAUSED,
-        work_index=1,
-        work_total=4,
-        progress=0.5,
-        remaining_seconds=12 * 60,
-        skipped=False,
-    )
+    view = SessionView(kind=SessionKind.WORK, state=TimerState.PAUSED, work_index=1, work_total=4, progress=0.5, remaining_seconds=12 * 60, skipped=False)
     title = _first_text(render_body(view))
     assert "yellow" in str(title.style)
     rendered = _plain(view)
@@ -165,16 +140,7 @@ def _blank_margin(text: str) -> tuple[int, int]:
 
 
 def test_summary_box_matches_the_session_box() -> None:
-    view = SessionView(
-        kind=SessionKind.LONG_BREAK,
-        state=TimerState.COMPLETED,
-        work_index=4,
-        work_total=4,
-        progress=1,
-        remaining_seconds=0,
-        skipped=False,
-        message="Long Break complete",
-    )
+    view = SessionView(kind=SessionKind.LONG_BREAK, state=TimerState.COMPLETED, work_index=4, work_total=4, progress=1, remaining_seconds=0, skipped=False, message="Long Break complete")
     stats = CompletionStats(completed_work_sessions=4, focus_seconds=100 * 60)
     width = 120
     session = _plain(view, width=width)
@@ -190,15 +156,7 @@ def test_summary_box_matches_the_session_box() -> None:
 
 
 def test_boxes_keep_a_two_line_margin() -> None:
-    view = SessionView(
-        kind=SessionKind.WORK,
-        state=TimerState.RUNNING,
-        work_index=1,
-        work_total=4,
-        progress=0.2,
-        remaining_seconds=60,
-        skipped=False,
-    )
+    view = SessionView(kind=SessionKind.WORK, state=TimerState.RUNNING, work_index=1, work_total=4, progress=0.2, remaining_seconds=60, skipped=False)
     stats = CompletionStats(completed_work_sessions=1, focus_seconds=25 * 60)
     session = _plain(view, width=80)
     buffer = io.StringIO()
@@ -210,15 +168,7 @@ def test_boxes_keep_a_two_line_margin() -> None:
 
 
 def test_display_clears_the_terminal_unless_disabled() -> None:
-    view = SessionView(
-        kind=SessionKind.WORK,
-        state=TimerState.RUNNING,
-        work_index=1,
-        work_total=4,
-        progress=0.2,
-        remaining_seconds=60,
-        skipped=False,
-    )
+    view = SessionView(kind=SessionKind.WORK, state=TimerState.RUNNING, work_index=1, work_total=4, progress=0.2, remaining_seconds=60, skipped=False)
 
     def cleared(*, clear: bool) -> int:
         calls: list[bool] = []
@@ -239,15 +189,7 @@ def test_display_clears_the_terminal_unless_disabled() -> None:
 
 
 def test_box_is_centred_from_the_terminal_width() -> None:
-    view = SessionView(
-        kind=SessionKind.WORK,
-        state=TimerState.RUNNING,
-        work_index=1,
-        work_total=4,
-        progress=0.1,
-        remaining_seconds=60,
-        skipped=False,
-    )
+    view = SessionView(kind=SessionKind.WORK, state=TimerState.RUNNING, work_index=1, work_total=4, progress=0.1, remaining_seconds=60, skipped=False)
     narrow = _border_indent(view, 80)
     wide = _border_indent(view, 140)
     assert narrow > 0
@@ -265,15 +207,7 @@ def test_rich_display_updates_in_place_and_restores_the_cursor() -> None:
         original(visible)
 
     console.show_cursor = track  # type: ignore[method-assign]
-    view = SessionView(
-        kind=SessionKind.SHORT_BREAK,
-        state=TimerState.RUNNING,
-        work_index=1,
-        work_total=4,
-        progress=0.25,
-        remaining_seconds=225,
-        skipped=False,
-    )
+    view = SessionView(kind=SessionKind.SHORT_BREAK, state=TimerState.RUNNING, work_index=1, work_total=4, progress=0.25, remaining_seconds=225, skipped=False)
     screen = RichDisplay(console)
     with screen:
         screen.update(view)

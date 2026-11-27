@@ -4,12 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from lupaxa.pomodoro.sessions import (
-    CompletionStats,
-    SessionConfig,
-    SessionKind,
-    build_schedule,
-)
+from lupaxa.pomodoro.sessions import CompletionStats, SessionConfig, SessionKind, build_schedule
 
 
 def test_default_cycle_is_four_works_with_a_final_long_break() -> None:
@@ -41,12 +36,7 @@ def test_single_cycle_has_no_short_break() -> None:
 
 
 def test_custom_durations_and_cycle_count() -> None:
-    config = SessionConfig(
-        work_minutes=50,
-        short_break_minutes=10,
-        long_break_minutes=20,
-        cycles=2,
-    )
+    config = SessionConfig(work_minutes=50, short_break_minutes=10, long_break_minutes=20, cycles=2)
     schedule = build_schedule(config)
     assert [session.kind for session in schedule] == [
         SessionKind.WORK,

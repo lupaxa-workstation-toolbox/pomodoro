@@ -9,11 +9,7 @@ from collections.abc import Callable
 class Notifier:
     """Terminal-bell alerts. A failed bell does not stop the timer."""
 
-    def __init__(
-        self,
-        enabled: bool = True,
-        write: Callable[[str], None] | None = None,
-    ) -> None:
+    def __init__(self, enabled: bool = True, write: Callable[[str], None] | None = None) -> None:
         """Create a notifier. Sound is on unless ``enabled`` is false."""
         self.enabled = enabled
         self._write = write if write is not None else _write_bell
